@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Karyawan (Live)</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--tx:#1c2430;--mu:#6b7585;--bd:#e3e6eb;--navy:#0f2747;--c1:#2f6fed;--c2:#14b8a6;--c3:#f59e0b;--c4:#ec4899;--c5:#8b5cf6;--c6:#64748b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1319;--card:#1a202a;--tx:#e8ecf2;--mu:#98a2b3;--bd:#2b3240;--navy:#0b1830}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:3px solid var(--c1)}
+.hd{max-width:1150px;margin:0 auto;padding:18px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hd h1{margin:0;font-size:22px;letter-spacing:.03em}.hd p{margin:0;color:#a9b8d0;font-size:12px}
+.sp{flex:1}.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12)}
+.dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}.live .dot{background:#22c55e;box-shadow:0 0 0 0 #22c55e;animation:p 2s infinite}.err .dot{background:#ef4444}.demo .dot{background:#f59e0b}
+@keyframes p{70%{box-shadow:0 0 0 7px transparent}}
+button{font:inherit;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:8px;padding:6px 12px}
+button:hover{background:rgba(255,255,255,.12)}button.pri{background:var(--c1);border-color:var(--c1)}
+.w{max-width:1150px;margin:0 auto;padding:16px 16px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.k{border-top:4px solid var(--a)}.k b{display:block;font-size:28px;line-height:1.2;color:var(--a)}.k span{color:var(--mu);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+h2{font-size:12px;margin:0 0 10px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.bar{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.bar i{display:block;height:10px;border-radius:5px}.bar em{font-style:normal;color:var(--mu);text-align:right}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.donut{display:flex;align-items:center;gap:18px}.ring{width:110px;height:110px;border-radius:50%;flex:none;position:relative}
+.ring:after{content:"";position:absolute;inset:24px;border-radius:50%;background:var(--card)}
+.lg div{margin:4px 0}.lg s{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+input,select{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:inherit}input{flex:1;min-width:160px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:780px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-size:12px;cursor:pointer;user-select:none}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:#dbeafe;color:#1d4ed8}.tag.p{background:#fef3c7;color:#b45309}
+#set{display:none;margin-bottom:14px}#set.on{display:block}#set ol{margin:6px 0 10px;padding-left:20px;color:var(--mu)}#set .tools button{color:var(--tx);border-color:var(--bd)}#set .tools button.pri{color:#fff}
+.note{color:var(--mu);font-size:12px;margin-top:12px}
+</style></head><body>
+<header><div class="hd"><div><h1>DASHBOARD KARYAWAN</h1><p id="sub"></p></div><div class="sp"></div>
+<span class="pill" id="st"><span class="dot"></span><span id="stt">Memuat…</span></span>
+<button id="rf">↻ Muat ulang</button><button id="cf">⚙ Sumber data</button></div></header>
+<div class="w">
+<div class="card" id="set"><h2>Hubungkan ke Google Sheets</h2>
+<ol><li>Buka spreadsheet di Google Sheets (upload file Excel, atau pakai sheet respons Google Form).</li>
+<li>Menu <b>File → Bagikan → Publikasikan ke web</b>, pilih sheet “Data Karyawan” dan format <b>CSV</b>, lalu Publikasikan.</li>
+<li>Tempel tautan CSV di bawah. Dashboard akan memuat ulang otomatis tiap 60 detik.</li></ol>
+<p id="hint" style="color:#ef4444;margin:0 0 8px"></p>
+<div class="tools"><label style="color:var(--mu)">Cadangan — pilih file CSV hasil unduhan dari Google Sheets: <input type="file" id="fl" accept=".csv,text/csv"></label></div>
+<div class="tools"><input id="url" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv"><button class="pri" id="sv">Simpan &amp; muat</button><button id="rs">Kosongkan data</button></div></div>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+<div class="card"><h2>Jenis kelamin</h2><div class="donut" id="gender"></div></div>
+<div class="card"><h2>Status kepegawaian</h2><div class="donut" id="status"></div></div>
+<div class="card"><h2>Departemen</h2><div id="dept"></div></div>
+<div class="card"><h2>Pendidikan terakhir</h2><div id="pend"></div></div>
+<div class="card"><h2>Kelompok usia</h2><div id="usia"></div></div>
+<div class="card"><h2>Domisili</h2><div id="kota"></div></div></div>
+<div class="card"><h2>Daftar karyawan</h2>
+<div class="tools"><input id="q" placeholder="Cari nama, jabatan, institusi…"><select id="fd"></select><select id="fs"></select></div>
+<div class="tw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="note">Hanya kolom non-sensitif yang dibaca (NIK KTP, NPWP, BPJS, rekening, kontak, dan dokumen diabaikan).</div></div></div>
+<script>
+// ===== KONFIGURASI =====
+const SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSX4WefLQR99ThryS-xiLFGEd8EABROxguSwluhR6PLgCbCH-SvZ529U7alXdqQ53SMYm2zCyUJrwfJ/pub?gid=463261044&single=true&output=csv";      // tempel tautan CSV "Publikasikan ke web" di sini, atau isi lewat tombol ⚙
+const REFRESH_SECONDS=60;    // interval pembaruan otomatis
+const DEMO=[];
+// =======================
+const $=i=>document.getElementById(i),C=['#2f6fed','#14b8a6','#f59e0b','#ec4899','#8b5cf6','#64748b'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=DEMO,mode='demo',sk='join',sd=-1;
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const srcUrl=()=>SHEET_CSV_URL||ls.get('csvUrl')||'';
+function fixUrl(u){u=u.trim();const g=(u.match(/[#&?]gid=(\d+)/)||[])[1],m=u.match(/spreadsheets\/d\/([^\/?#]+)/);
+ if(!m||/output=csv|tqx=out:csv/.test(u))return u;
+ if(m[1]==='e'){const p=u.match(/(https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/[^\/?#]+)/);return p?p[1]+'/pub?output=csv'+(g?'&gid='+g:''):u}
+ return 'https://docs.google.com/spreadsheets/d/'+m[1]+'/gviz/tq?tqx=out:csv'+(g?'&gid='+g:'')}
+function parseCSV(t){const r=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);r.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);r.push(row)}return r}
+const MON={jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,aug:7,ags:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11};
+function pdate(s){s=String(s||'').trim();if(!s||s=='-')return null;let m;
+ if(/^\d{4,6}(\.\d+)?$/.test(s)&&+s>10000)return new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5);
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return new Date(Date.UTC(+m[1],m[2]-1,+m[3]));
+ if(m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/)){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=y>40?1900:2000;
+  let d=a,mo=b;if(a<=12&&b>12){mo=a;d=b}return new Date(Date.UTC(y,mo-1,d))}
+ if(m=s.match(/^(\d{1,2})\s+([A-Za-z]+)\.?\s+(\d{4})/)){const k=m[2].slice(0,3).toLowerCase();if(k in MON)return new Date(Date.UTC(+m[3],MON[k],+m[1]))}
+ return null}
+const title=s=>{s=String(s||'').trim();return s&&(s===s.toUpperCase()||s===s.toLowerCase())?s.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()):s};
+function dept(s){s=String(s||'').toLowerCase();if(!s.trim())return'-';if(s.includes('human')||s=='hr')return'HR';if(/procure|purchas/.test(s))return'Procurement';
+ if(/floor|service|fnb|f&b|restaurant/.test(s))return'F&B Service';if(s.includes('bar'))return'Bar';if(/stemer|steward/.test(s))return'Stewarding';if(s.includes('dimsum'))return'Dimsum';return title(s)}
+const age=(b,n)=>{let a=n.getUTCFullYear()-b.getUTCFullYear();if(n.getUTCMonth()<b.getUTCMonth()||(n.getUTCMonth()==b.getUTCMonth()&&n.getUTCDate()<b.getUTCDate()))a--;return a};
+function normalize(csv){return normalizeRows(parseCSV(csv).filter(r=>r.some(x=>x.trim())))}
+function normalizeRows(t){if(t.length<2)throw new Error('Sheet kosong');
+ const h=t[0].map(x=>x.trim().toLowerCase()),ix=n=>h.indexOf(n.toLowerCase());
+ const col={nama:ix('Nama lengkap'),nik:ix('NIK karyawan'),gender:ix('Jenis kelamin'),lahir:ix('Tanggal lahir'),dept:ix('Departemen'),jab:ix('Jabatan'),status:ix('Status kepegawaian'),pend:ix('Pendidikan terakhir'),kota:ix('Kota/Kabupaten'),join:ix('Tanggal bergabung'),akhir:ix('Akhir kontrak'),inst:ix('Institusi')};
+ if(col.nama<0)throw new Error('Kolom "Nama lengkap" tidak ditemukan — pastikan header baris pertama tidak berubah');
+ const g=(r,k)=>col[k]>=0?(r[col[k]]||'').trim():'',now=new Date();
+ return t.slice(1).filter(r=>g(r,'nama')).map(r=>{const lh=pdate(g(r,'lahir')),jn=pdate(g(r,'join')),ak=pdate(g(r,'akhir')),iso=d=>d?d.toISOString().slice(0,10):'-';
+  return{nama:title(g(r,'nama')),nik:g(r,'nik')||'-',gender:g(r,'gender')||'-',age:lh?age(lh,now):null,dept:dept(g(r,'dept')),jab:title(g(r,'jab'))||'-',status:g(r,'status')||'-',pend:g(r,'pend')||'-',kota:title(g(r,'kota'))||'-',join:iso(jn),akhir:iso(ak),inst:title(g(r,'inst'))||'-',masa:jn?Math.max(0,Math.floor((now-jn)/864e5)):0}})}
+const cnt=f=>{const m={};D.forEach(r=>{const k=f(r);if(k==null)return;m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(b[0]))};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const fmt=s=>s==='-'?'-':new Date(s+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+function donut(id,data){const t=data.reduce((s,x)=>s+x[1],0)||1;let a=0;const g=data.map(([k,v],i)=>{const s=a;a+=v/t*100;return`${C[i%6]} ${s}% ${a}%`});
+ $(id).innerHTML=`<div class="ring" style="background:conic-gradient(${g.join(',')||'#ccc 0 100%'})"></div><div class="lg">${data.map(([k,v],i)=>`<div><s style="background:${C[i%6]}"></s>${esc(k)} — <b>${v}</b></div>`).join('')}</div>`}
+function bars(id,data,col){const m=Math.max(1,...data.map(x=>x[1]));$(id).innerHTML=data.map(([k,v])=>`<div class="bar"><span title="${esc(k)}">${esc(k)}</span><div><i style="width:${v/m*100}%;background:${col}"></i></div><em>${v}</em></div>`).join('')}
+const cols=[['nama','Nama'],['nik','NIK Karyawan'],['dept','Departemen'],['jab','Jabatan'],['status','Status'],['age','Usia'],['pend','Pendidikan'],['kota','Domisili'],['join','Bergabung']];
+$('th').innerHTML=cols.map(([k,l])=>`<th data-k="${k}">${l}</th>`).join('');
+document.querySelectorAll('th').forEach(h=>h.onclick=()=>{sd=sk===h.dataset.k?-sd:1;sk=h.dataset.k;table()});
+function table(){const q=$('q').value.toLowerCase(),fd=$('fd').value,fs=$('fs').value;
+ const r=D.filter(x=>(!fd||x.dept===fd)&&(!fs||x.status===fs)&&(x.nama+x.jab+x.inst+x.kota).toLowerCase().includes(q)).sort((a,b)=>(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*sd);
+ $('tb').innerHTML=r.map(x=>`<tr><td><b>${esc(x.nama)}</b></td><td>${esc(x.nik)}</td><td>${esc(x.dept)}</td><td>${esc(x.jab)}</td><td><span class="tag ${x.status==='Masa percobaan'?'p':''}">${esc(x.status)}</span></td><td>${x.age??'-'}</td><td>${esc(x.pend)}</td><td>${esc(x.kota)}</td><td>${fmt(x.join)}</td></tr>`).join('')||'<tr><td colspan="9">Tidak ada data.</td></tr>'}
+function filters(){const keep=[$('fd').value,$('fs').value],o=(l,a)=>`<option value="">${l}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join('');
+ $('fd').innerHTML=o('Semua departemen',[...new Set(D.map(r=>r.dept))].sort());$('fs').innerHTML=o('Semua status',[...new Set(D.map(r=>r.status))].sort());
+ $('fd').value=keep[0];$('fs').value=keep[1]}
+function render(){const now=Date.now(),ages=D.filter(r=>r.age!=null).map(r=>r.age);
+ const soon=D.filter(r=>r.akhir!=='-'&&(new Date(r.akhir)-now)/864e5<=90&&(new Date(r.akhir)-now)>=-1).length;
+ $('sub').textContent='v8 • '+D.length+' karyawan • '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+ const K=[[D.length,'Total karyawan','--c1'],[D.filter(r=>/^laki/i.test(r.gender)).length,'Laki-laki','#0ea5e9'],[D.filter(r=>/^perempuan/i.test(r.gender)).length,'Perempuan','--c4'],
+ [D.filter(r=>r.status==='Masa percobaan').length,'Masa percobaan','--c3'],[avg(ages).toFixed(1),'Rata-rata usia (th)','--c5'],[Math.round(avg(D.map(r=>r.masa)))+' hr','Rata-rata masa kerja','--c2'],[soon,'Kontrak berakhir ≤90 hr','#ef4444']];
+ $('kpis').innerHTML=K.map(([v,l,c])=>`<div class="card k" style="--a:${c[0]=='-'?`var(${c})`:c}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+ donut('gender',cnt(r=>r.gender));donut('status',cnt(r=>r.status));bars('dept',cnt(r=>r.dept),C[0]);bars('pend',cnt(r=>r.pend),C[1]);
+ const ag=r=>r.age==null?null:r.age<25?'< 25':r.age<30?'25–29':r.age<35?'30–34':r.age<40?'35–39':'40+';
+ bars('usia',cnt(ag).sort((a,b)=>a[0].localeCompare(b[0])),C[2]);bars('kota',cnt(r=>r.kota),C[3]);filters();table()}
+function setStatus(c,t){$('st').className='pill '+c;$('stt').textContent=t}
+async function diag(u){const p=location.protocol;let net;
+ try{await fetch(u,{mode:'no-cors'});net=true}catch(e){net=false}
+ const w=p==='file:'?'dibuka dari file di komputer':p.startsWith('http')?'dibuka dari server web ('+location.host+')':'protokol '+p;
+ return '['+w+'] '+(net?'Google terjangkau, tetapi izin akses lintas-situs (CORS) ditolak. Solusi: buka lewat server/hosting (bukan file), atau pakai cadangan file CSV.':'Koneksi ke Google diblokir. Kemungkinan: ekstensi pemblokir iklan/privasi, antivirus, firewall kantor, atau jaringan. Coba matikan ekstensi / ganti jaringan.')}
+function viaScript(u){return new Promise((ok,no)=>{const m=u.match(/spreadsheets\/d\/(e\/[^\/?#]+|[^\/?#]+)/);if(!m)return no(new Error('URL tidak dikenali'));
+ const g=(u.match(/[#&?]gid=(\d+)/)||[])[1],fn='__gs'+Date.now(),sc=document.createElement('script');let done=false;
+ const end=()=>{done=true;try{delete window[fn]}catch(e){window[fn]=undefined}sc.remove()};
+ const tm=setTimeout(()=>{if(!done){end();no(new Error('timeout'))}},15000);
+ window[fn]=r=>{clearTimeout(tm);end();if(!r||r.status==='error'||!r.table)return no(new Error((r&&r.errors&&r.errors[0]&&r.errors[0].detailed_message)||'respons tidak valid'));
+  const hd=r.table.cols.map(c=>(c.label||c.id||'').trim());ok([hd].concat(r.table.rows.map(w=>hd.map((_,i)=>{const c=w.c&&w.c[i];return c==null?'':String(c.f!=null?c.f:(c.v==null?'':c.v))}))))};
+ sc.onerror=()=>{clearTimeout(tm);end();no(new Error('script ditolak (sheet belum dibagikan publik?)'))};
+ sc.src='https://docs.google.com/spreadsheets/d/'+m[1]+'/gviz/tq?'+(g?'gid='+g+'&':'')+'headers=1&tqx=out:json;responseHandler:'+fn;document.head.appendChild(sc)})}
+async function getData(u){try{let res;try{res=await fetch(u)}catch(e1){res=await fetch(u+(u.includes('?')?'&':'?')+'_='+Date.now())}if(!res.ok)throw new Error('HTTP '+res.status);return normalize(await res.text())}
+ catch(e){if(!(e instanceof TypeError))throw e;try{return normalizeRows(await viaScript(u))}catch(e2){e.via=e2.message;throw e}}}
+async function load(){const u0=srcUrl(),u=u0?fixUrl(u0):'';
+ if(!u){D=DEMO;mode='demo';setStatus('demo','Belum ada data — hubungkan Google Sheets');render();return}
+ try{D=await getData(u);mode='live';$('hint').textContent='';setStatus('live','Live • diperbarui '+new Date().toLocaleTimeString('id-ID'));render()}
+ catch(e){const net=e instanceof TypeError,framed=(()=>{try{return window.self!==window.top}catch(x){return true}})();setStatus('err','Gagal memuat'+(mode=='live'?' (menampilkan data terakhir)':' — belum ada data'));
+  $('hint').textContent=net&&framed?'File ini sedang dibuka di dalam bingkai/pratinjau (misalnya di chat), yang memblokir akses ke Google. Unduh file-nya, simpan di komputer, lalu buka dengan klik dua kali.':net?'Browser tidak bisa mengambil tautan. Cek: (1) sheet sudah dipublikasikan sebagai CSV atau dibagikan "Siapa saja yang memiliki link", (2) tautannya lengkap, (3) file HTML ini dibuka langsung di browser (klik dua kali), bukan di pratinjau chat.':'Pesan: '+e.message;
+  $('set').classList.add('on');if(net){const base=$('hint').textContent+(e.via?' (Jalur script juga gagal: '+e.via+')':'');diag(u).then(t=>{$('hint').textContent=base+' DIAGNOSA: '+t})}if(mode!='live'){D=DEMO;render()}}}
+$('rf').onclick=load;$('cf').onclick=()=>{$('set').classList.toggle('on');$('url').value=srcUrl()};
+$('sv').onclick=()=>{const v=$('url').value.trim();if(v)ls.set('csvUrl',v);else ls.del('csvUrl');mode='demo';load()};
+$('rs').onclick=()=>{ls.del('csvUrl');$('url').value='';mode='demo';load()};
+$('fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{D=normalize(await f.text());mode='file';$('hint').textContent='';setStatus('demo','Data dari file '+f.name+' (tidak otomatis)');render()}catch(x){$('hint').textContent='Pesan: '+x.message}};
+['q','fd','fs'].forEach(i=>$(i).oninput=table);
+load();setInterval(()=>{if(srcUrl()&&mode!=='file'&&!document.hidden)load()},REFRESH_SECONDS*1000);
+</script></body></html>
